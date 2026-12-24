@@ -92,6 +92,7 @@ dialog::backdrop { background:#101b3a88; }
 .close,.quantity button { border:1px solid var(--line); background:#f4f7fb; color:var(--ink); border-radius:8px; min-width:36px; min-height:36px; font-size:1.15rem; }
 .cart-items { margin:0 0 20px; }
 .line-item { display:flex; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+.line-item > strong { flex:none; white-space:nowrap; }
 .quantity { display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap; }
 .text-button { border:0; background:none; color:#143aaf; font-weight:650; padding:5px 0; text-align:left; }
 .totals div { display:flex; justify-content:space-between; gap:8px; margin:7px 0; }
