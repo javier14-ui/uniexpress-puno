@@ -6,6 +6,7 @@
   <meta name="description" content="Prototipo universitario de pedidos, impresiones y entregas cerca del campus de la UNAP en Puno.">
   <title>UniExpress Puno | Pedidos cerca del campus</title>
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/pdf-lib.min.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -22,37 +23,64 @@
       <div class="hero-copy">
         <p class="eyebrow"><span></span> Entregas cerca de la UNAP</p>
         <h1>Entre clases,<br>pide en minutos.</h1>
-        <p>Útiles, impresiones y algo para comer. Arma tu pedido y elige dónde recogerlo cerca del campus.</p>
+        <p>Almuerzos, materiales e impresiones para tus clases. Arma tu pedido y elige dónde recogerlo cerca del campus.</p>
         <div class="actions"><a class="button orange" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a><a class="button ghost" href="#impresiones">Cotizar una impresión</a></div>
       </div>
       <div class="hero-art" aria-hidden="true"></div>
     </section>
     <div class="value-strip">
-      <div><span aria-hidden="true">◷</span><p><strong>10 a 15 minutos</strong><small>Meta sujeta a disponibilidad</small></p></div>
+      <div><span aria-hidden="true">◷</span><p><strong>10 a 15 minutos</strong><small>Meta para pedidos listos</small></p></div>
       <div><span aria-hidden="true">◎</span><p><strong>Recojo cerca del campus</strong><small>Selecciona un punto en el carrito</small></p></div>
       <div><span aria-hidden="true">◇</span><p><strong>Prototipo académico</strong><small>Pedidos de prueba sin cobros</small></p></div>
     </div>
     <section class="catalog section" id="catalogo">
-      <div class="section-head"><div><h2>Catálogo</h2><p>Lo que podrías necesitar para tu día en la U.</p></div>
+      <div class="section-head"><div><h2>Catálogo</h2><p>Comida de negocios aliados, materiales para tus entregas y compras de último momento.</p></div>
       <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un producto" aria-label="Buscar un producto"></label></div>
       <div id="categories" class="categories" aria-label="Filtrar productos"></div>
       <p id="result-count" class="result-count" aria-live="polite"></p>
       <div class="grid" id="products"></div>
     </section>
     <section class="print section" id="impresiones">
-      <div><p class="eyebrow"><span></span> Servicio de impresión</p><h2>Prepara tus copias</h2><p>A4 a una cara. Blanco y negro a <strong>S/ 0.30</strong> y color a <strong>S/ 0.80</strong> por página.</p><p>Para fotocopiar, primero escanea el original como PDF. El archivo permanece en el navegador y puedes abrirlo para comprobar cuántas páginas tiene.</p></div>
+      <div>
+        <p class="eyebrow"><span></span> Servicio de impresión</p>
+        <h2>Prepara tus copias</h2>
+        <p>A4 a una cara. Blanco y negro a <strong>S/ 0.10</strong> y color a <strong>S/ 0.50</strong> por hoja.</p>
+        <p>Selecciona un PDF para contar las páginas. Para fotocopiar, escanea antes el original. El archivo permanece en tu navegador.</p>
+        <p>Engrapado hasta 20 hojas. El anillado se cobra según las hojas de cada ejemplar: hasta 50, S/ 3.00; de 51 a 100, S/ 4.00; de 101 a 200, S/ 5.00.</p>
+      </div>
       <form id="print-form">
         <label for="pdf">Archivo PDF de hasta 20 MB</label>
         <input id="pdf" type="file" accept=".pdf,application/pdf" required>
         <button id="preview" class="text-button" type="button" hidden>Ver PDF seleccionado ↗</button>
         <div class="form-grid">
-          <label>Páginas del PDF<input id="pages" type="number" min="1" max="60" step="1" value="1" required></label>
-          <label>Número de copias<input id="copies" type="number" min="1" max="10" step="1" value="1" required></label>
+          <label>Hojas por ejemplar<input id="pages" type="number" min="1" max="200" step="1" required readonly></label>
+          <label>Número de ejemplares<input id="copies" type="number" min="1" max="10" step="1" value="1" required></label>
         </div>
         <label>Modalidad<select id="mode"><option value="bn">Blanco y negro</option><option value="color">A color</option></select></label>
-        <p class="muted">Indica el número de páginas. Máximo 60 caras por trabajo.</p>
+        <div class="form-grid">
+          <label>Encuadernado
+            <select id="binding">
+              <option value="none">Sin encuadernar</option>
+              <option value="staple">Engrapado · S/ 0.20</option>
+              <option value="spiral">Anillado según hojas</option>
+            </select>
+          </label>
+          <label>Fólder
+            <select id="folder">
+              <option value="none">Sin fólder</option>
+              <option value="manila">Manila · S/ 0.50</option>
+              <option value="plastic">Plástico · S/ 1.50</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted">Los acabados seleccionados se aplican a cada ejemplar.</p>
         <p id="print-note" role="status"></p>
-        <div class="print-action"><output id="print-price" for="pages copies mode">S/ 0.30</output><button class="button primary" type="submit">Agregar impresión</button></div>
+        <dl class="totals print-totals" aria-live="polite">
+          <div><dt>Impresiones</dt><dd id="print-base">—</dd></div>
+          <div><dt>Acabados</dt><dd id="print-finishes">—</dd></div>
+          <div><dt>Total del trabajo</dt><dd><output id="print-price" for="pages copies mode binding folder">—</output></dd></div>
+        </dl>
+        <button class="button primary full" id="add-print" type="submit" disabled>Agregar impresión</button>
       </form>
     </section>
     <section class="section how" id="funciona">
@@ -62,7 +90,7 @@
         <article><h3>Elige dónde recibirlo</h3><p>Selecciona avenida Floral o el exterior de la Dirección de Admisión. Son referencias para la demo, sujetas a validación en campo.</p></article>
         <article><h3>Sigue el pedido</h3><p>Confirma la simulación y mira cómo cambia el estado desde la preparación hasta la entrega.</p></article>
       </div>
-      <p class="about">Proponemos preparar pedidos en un pequeño local cercano y repartirlos a pie o en bicicleta. UniExpress Puno es un proyecto del curso de Inteligencia Artificial.</p>
+      <p class="about">Proponemos reunir comida ya preparada por establecimientos de Puno y materiales en un pequeño local cercano. Desde allí repartiríamos a pie o en bicicleta. Las comidas se ofrecerían por franjas según los cupos de los aliados. UniExpress Puno es un proyecto del curso de Inteligencia Artificial.</p>
     </section>
   </main>
   <footer><div class="wrap foot"><a class="brand" href="#inicio"><span class="mark" aria-hidden="true">↗</span> UniExpress Puno</a><span>Proyecto académico · Puno, Perú</span><button class="text-button" id="open-order" hidden>Ver último pedido</button></div></footer>

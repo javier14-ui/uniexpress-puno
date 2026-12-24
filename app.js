@@ -1,19 +1,32 @@
 "use strict";
 
 const items = [
-  { id: "cuaderno", category: "Útiles", name: "Cuaderno A4", description: "Rayado, 80 hojas.", price: 500, icon: "📓", tint: "#fee0c4" },
-  { id: "lapicero", category: "Útiles", name: "Lapicero azul", description: "Punta fina, 1 unidad.", price: 100, icon: "🖊️", tint: "#d6e8fe" },
-  { id: "galletas", category: "Snacks y bebidas", name: "Galletas de soda", description: "Paquete individual.", price: 100, icon: "🍪", tint: "#fff0bb" },
-  { id: "agua", category: "Snacks y bebidas", name: "Agua sin gas", description: "Botella de 625 ml.", price: 200, icon: "💧", tint: "#cee9fb" },
-  { id: "sandwich", category: "Alimentos", name: "Sándwich de queso", description: "Una porción individual.", price: 500, icon: "🥪", tint: "#ffd8de" },
-  { id: "cable", category: "Tecnología", name: "Cable USB-C a USB-C", description: "Cable de carga, 1 metro.", price: 1290, icon: "🔌", tint: "#e4dcff" },
-  { id: "kit", category: "Kits y combos", name: "Kit de emergencia", description: "Lapicero, lápiz y borrador.", price: 300, icon: "✏️", tint: "#ffe1c7" },
-  { id: "examen", category: "Kits y combos", name: "Combo exámenes", description: "Cuaderno A4, 2 lapiceros y agua.", price: 850, icon: "📚", tint: "#d9f5e7" },
-  { id: "inicio", category: "Kits y combos", name: "Combo inicio de semestre", description: "Cuaderno A4 y lapicero.", price: 550, icon: "📝", tint: "#e7ddfc" }
+  { id: "almuerzo-pollo", category: "Almuerzos", name: "Almuerzo de pollo", description: "Sopa, pollo con arroz y ensalada, y refresco.", price: 1400, tint: "#fee0c4" },
+  { id: "almuerzo-vegetariano", category: "Almuerzos", name: "Almuerzo vegetariano", description: "Sopa de verduras, lentejas con arroz y refresco.", price: 1300, tint: "#d9f5e7" },
+  { id: "desayuno-cafe", category: "Desayunos", name: "Desayuno con café", description: "Café pasado y pan con huevo.", price: 800, tint: "#fde4cc" },
+  { id: "desayuno-quinua", category: "Desayunos", name: "Desayuno con quinua", description: "Bebida de quinua y pan con queso.", price: 850, tint: "#fff0bb" },
+  { id: "broaster", category: "Comidas preparadas", name: "Pollo broaster", description: "Un cuarto de pollo con papas y ensalada.", price: 1900, tint: "#ffe1c7" },
+  { id: "milimetrado", category: "Materiales académicos", name: "Block milimetrado A4", description: "50 hojas para gráficos y dibujo técnico.", price: 750, tint: "#d6e8fe" },
+  { id: "arcilla", category: "Materiales académicos", name: "Arcilla para maquetas", description: "300 g de arcilla para modelar.", price: 450, tint: "#ffd8de" },
+  { id: "adaptador", category: "Tecnología", name: "Adaptador OTG USB-C", description: "Para conectar una memoria USB-A a un equipo compatible.", price: 1500, tint: "#e4dcff" },
+  { id: "memoria", category: "Tecnología", name: "Memoria USB de 64 GB", description: "Para guardar y trasladar archivos de clase.", price: 2990, tint: "#d9f5e7" },
+  { id: "cuaderno", category: "Útiles", name: "Cuaderno A4", description: "Rayado, 80 hojas.", price: 500, tint: "#fee0c4" },
+  { id: "lapicero", category: "Útiles", name: "Lapicero azul", description: "Punta fina, 1 unidad.", price: 100, tint: "#d6e8fe" },
+  { id: "galletas", category: "Snacks y bebidas", name: "Galletas de soda", description: "Paquete individual.", price: 100, tint: "#fff0bb" },
+  { id: "agua", category: "Snacks y bebidas", name: "Agua sin gas", description: "Botella de 625 ml.", price: 200, tint: "#cee9fb" },
+  { id: "sandwich", category: "Comidas preparadas", name: "Sándwich de queso", description: "Una porción individual.", price: 500, tint: "#ffd8de" },
+  { id: "cable", category: "Tecnología", name: "Cable USB-C a USB-C", description: "Cable de carga, 1 metro.", price: 1290, tint: "#e4dcff" },
+  { id: "kit", category: "Emergencias y combos", name: "Kit de emergencia", description: "Lapicero, lápiz y borrador.", price: 300, tint: "#ffe1c7" },
+  { id: "examen", category: "Emergencias y combos", name: "Combo exámenes", description: "Cuaderno A4, 2 lapiceros y agua.", price: 850, tint: "#d9f5e7" },
+  { id: "inicio", category: "Emergencias y combos", name: "Combo inicio de semestre", description: "Cuaderno A4 y lapicero.", price: 550, tint: "#e7ddfc" }
 ];
 
 const deliveryFee = 200;
-const printRates = { bn: 30, color: 80 };
+const printRates = { bn: 10, color: 50 };
+const folderRates = { none: 0, manila: 50, plastic: 150 };
+const stapleRate = 20;
+const stapleLimit = 20;
+const spiralRates = [{ limit: 50, price: 300 }, { limit: 100, price: 400 }, { limit: 200, price: 500 }];
 const statuses = ["Confirmado", "En preparación", "En camino", "Entregado"];
 const orderKey = "uniexpress-order-v1";
 const $ = (selector) => document.querySelector(selector);
@@ -24,6 +37,7 @@ const cart = new Map();
 let category = "Todo";
 let localPdf = null;
 let pdfUrl = "";
+let pageLimitExceeded = false;
 let noticeTimer;
 let printId = 0;
 let order = readOrder();
@@ -83,14 +97,13 @@ function renderProducts() {
     const card = document.createElement("article");
     card.className = "card";
     card.innerHTML = `
-      <div class="card-art" style="--tint:${item.tint}" aria-hidden="true"><span>${item.icon}</span></div>
+      <div class="card-art" style="--tint:${item.tint}" aria-hidden="true"></div>
       <div class="card-content">
         <small>${item.category}</small><h3>${item.name}</h3><p>${item.description}</p>
         <div class="card-bottom"><strong>${money(item.price)}</strong><button type="button" class="add" aria-label="Agregar ${item.name}">+</button></div>
       </div>`;
     const art = card.querySelector(".card-art");
     art.style.backgroundImage = `url("assets/${item.id}.webp")`;
-    art.classList.add("has-image");
     card.querySelector("button").addEventListener("click", () => {
       if (changeQuantity(item)) announce(`${item.name} agregado al carrito.`);
     });
@@ -170,41 +183,99 @@ function printQuote() {
   const pages = $("#pages").valueAsNumber;
   const copies = $("#copies").valueAsNumber;
   const mode = $("#mode").value;
-  const valid = $("#pages").validity.valid && $("#copies").validity.valid && pages * copies <= 60;
-  const price = printRates[mode] * pages * copies;
-  $("#print-price").textContent = valid ? money(price) : "—";
-  return { pages, copies, mode, price, valid };
+  const binding = $("#binding").value;
+  const folder = $("#folder").value;
+  const stapleAllowed = pages <= stapleLimit;
+  const spiral = spiralRates.find((rate) => pages <= rate.limit);
+  const valid = Boolean(localPdf) && Number.isInteger(pages) && pages >= 1 && pages <= 200 &&
+    $("#copies").validity.valid && (binding !== "staple" || stapleAllowed);
+  const bindingPrice = binding === "staple" ? stapleRate : binding === "spiral" ? spiral?.price : 0;
+  const base = printRates[mode] * pages * copies;
+  const finishes = (bindingPrice + folderRates[folder]) * copies;
+  $("#print-base").textContent = valid ? money(base) : "—";
+  $("#print-finishes").textContent = valid ? money(finishes) : "—";
+  $("#print-price").textContent = valid ? money(base + finishes) : "—";
+  $("#add-print").disabled = !valid;
+  $("#binding option[value='spiral']").textContent = spiral
+    ? `Anillado · ${money(spiral.price)}`
+    : "Anillado según hojas";
+  if (pageLimitExceeded) $("#pages").setCustomValidity("Máximo 200 hojas por ejemplar.");
+  else $("#pages").setCustomValidity("");
+  return { pages, copies, mode, binding, folder, price: base + finishes, valid, stapleAllowed };
+}
+
+function clearPdf() {
+  localPdf = null;
+  pageLimitExceeded = false;
+  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+  pdfUrl = "";
+  $("#preview").hidden = true;
+  $("#pages").value = "";
+  $("#pages").readOnly = true;
 }
 
 $("#pdf").addEventListener("change", async () => {
   const input = $("#pdf");
+  const pagesInput = $("#pages");
+  const note = $("#print-note");
   const file = input.files[0];
-  localPdf = null;
-  input.setCustomValidity("");
-  $("#preview").hidden = true;
-  $("#print-note").textContent = "";
-  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-  pdfUrl = "";
+  clearPdf();
+  printQuote();
+  note.textContent = "";
   if (!file) return;
 
-  let valid = false;
-  try {
-    if (file.size <= 20 * 1024 * 1024 && /\.pdf$/i.test(file.name)) {
-      const header = await file.slice(0, 5).text();
-      valid = header === "%PDF-";
-    }
-  } catch {
-    valid = false;
-  }
-  if (input.files[0] !== file) return;
-  if (!valid) {
+  function reject(message) {
     input.value = "";
-    $("#print-note").textContent = "Selecciona un PDF válido de hasta 20 MB.";
+    note.textContent = message;
+  }
+
+  if (file.size > 20 * 1024 * 1024 || !/\.pdf$/i.test(file.name)) {
+    reject("Selecciona un archivo PDF de hasta 20 MB.");
     return;
   }
-  localPdf = file;
-  $("#preview").hidden = false;
-  $("#print-note").textContent = "PDF seleccionado. Confirma el número de páginas antes de agregarlo.";
+
+  note.textContent = "Leyendo el PDF en este navegador…";
+  try {
+    const bytes = await file.arrayBuffer();
+    if (input.files[0] !== file) return;
+    const header = new TextDecoder().decode(bytes.slice(0, 1024));
+    if (!header.includes("%PDF-")) {
+      reject("El archivo no tiene un encabezado PDF válido.");
+      return;
+    }
+
+    let detectedPages;
+    if (window.PDFLib) {
+      try {
+        const pdf = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+        detectedPages = pdf.getPageCount();
+      } catch (error) {
+        // The pinned browser build reports encrypted documents as a plain Error.
+        if (!String(error.message).startsWith("Input document to `PDFDocument.load` is encrypted.")) throw error;
+      }
+    }
+    if (input.files[0] !== file) return;
+    if (detectedPages === 0) {
+      reject("El PDF no contiene hojas para imprimir.");
+      return;
+    }
+
+    localPdf = file;
+    $("#preview").hidden = false;
+    if (detectedPages !== undefined) {
+      pageLimitExceeded = detectedPages > 200;
+      pagesInput.value = detectedPages;
+      note.textContent = pageLimitExceeded
+        ? `El PDF tiene ${detectedPages} páginas. Divide el archivo en trabajos de hasta 200 hojas.`
+        : `${detectedPages} ${detectedPages === 1 ? "página detectada" : "páginas detectadas"}.`;
+    } else {
+      pagesInput.readOnly = false;
+      note.textContent = "No pudimos contar las páginas automáticamente. Comprueba el PDF en el visor e indica cuántas tiene.";
+    }
+    printQuote();
+  } catch {
+    if (input.files[0] === file) reject("No se pudo leer el PDF. Comprueba que el archivo abra y vuelve a seleccionarlo.");
+  }
 });
 
 $("#preview").addEventListener("click", () => {
@@ -213,25 +284,35 @@ $("#preview").addEventListener("click", () => {
   window.open(pdfUrl, "_blank", "noopener,noreferrer");
 });
 
-$("#print-form").addEventListener("input", printQuote);
-$("#print-form").addEventListener("submit", (event) => {
+const printForm = $("#print-form");
+printForm.addEventListener("input", (event) => {
+  if (event.target === $("#pdf")) return;
+  const quote = printQuote();
+  if (quote.binding === "staple" && Number.isFinite(quote.pages) && !quote.stapleAllowed) {
+    $("#print-note").textContent = "El engrapado admite hasta 20 hojas por ejemplar. Elige otro acabado.";
+  } else if (localPdf && !pageLimitExceeded && $("#pages").readOnly) {
+    $("#print-note").textContent = `${quote.pages} ${quote.pages === 1 ? "página detectada" : "páginas detectadas"}.`;
+  } else if (localPdf && !$("#pages").readOnly) {
+    $("#print-note").textContent = "Revisa en el visor el número de páginas ingresado.";
+  }
+});
+
+printForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const quote = printQuote();
-  if (!localPdf || !quote.valid) {
-    $("#print-note").textContent = localPdf ? "El máximo es de 60 caras por trabajo." : "Selecciona un archivo PDF válido.";
-    return;
-  }
-  const mode = quote.mode === "bn" ? "blanco y negro" : "color";
+  if (!quote.valid) return;
+  const modeLabel = quote.mode === "bn" ? "blanco y negro" : "color";
+  const finishLabels = [];
+  if (quote.binding === "staple") finishLabels.push("engrapado");
+  if (quote.binding === "spiral") finishLabels.push("anillado");
+  if (quote.folder !== "none") finishLabels.push(`fólder ${quote.folder === "manila" ? "manila" : "plástico"}`);
   changeQuantity({
     id: `print-${++printId}`, name: "Impresión A4",
-    description: `${quote.pages} pág. × ${quote.copies} copia(s), ${mode}`,
+    description: [`${quote.pages} hojas × ${quote.copies} ejemplar(es)`, modeLabel, ...finishLabels].join(", "),
     price: quote.price, print: true
   });
-  $("#print-form").reset();
-  localPdf = null;
-  if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-  pdfUrl = "";
-  $("#preview").hidden = true;
+  printForm.reset();
+  clearPdf();
   $("#print-note").textContent = "Impresión agregada al carrito.";
   printQuote();
 });
@@ -297,3 +378,4 @@ renderCategories();
 renderProducts();
 renderCart();
 renderOrder();
+printQuote();

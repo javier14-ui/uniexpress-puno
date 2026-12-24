@@ -1,18 +1,18 @@
 # UniExpress Puno
 
-Prototipo académico del curso de Inteligencia Artificial de la Universidad Nacional del Altiplano de Puno. Los pedidos y el seguimiento son simulados.
+Prototipo académico del curso de Inteligencia Artificial de la Universidad Nacional del Altiplano de Puno. Simula pedidos de alimentos, materiales, impresiones y otros productos cerca del campus.
 
-## Abrir y demostrar
+## Ejecutar la demostración
 
-Descomprime el ZIP y abre `index.html` en Edge, Chrome o Firefox. Conserva las carpetas junto al archivo. También puedes servir la carpeta con `python -m http.server 8000` y visitar http://localhost:8000/.
+Descomprime el ZIP y abre `index.html` en Edge, Chrome o Firefox. Conserva las carpetas `assets` y `vendor`. También puedes servir la carpeta con `python -m http.server 8000` y abrir http://localhost:8000/.
 
-1. Abre el catálogo. Busca «cuaderno» y agrega uno. Limpia la búsqueda y agrega un lapicero azul y un agua.
-2. En Impresiones selecciona el PDF de demostración de la entrega. Pulsa «Ver PDF seleccionado» para consultar el número de páginas. Indica 8 páginas, 1 copia y blanco y negro. Agrega la impresión por S/ 2.40.
-3. Abre el carrito. Comprueba S/ 10.40 de subtotal y S/ 2.00 de reparto. Selecciona un punto de entrega y confirma S/ 12.40.
-4. Avanza por los estados del seguimiento. El último pedido de prueba queda en el navegador. La página no solicita pagos ni envía el PDF.
+1. Agrega un almuerzo de pollo del catálogo.
+2. Selecciona el PDF de prueba de 20 páginas. El navegador cuenta las páginas. Deja un ejemplar en blanco y negro y agrega engrapado y fólder manila. El trabajo cuesta S/ 2.70.
+3. Abre el carrito. El subtotal es S/ 16.70 y el reparto es S/ 2.00. Elige un punto y confirma el total de S/ 18.70.
+4. Avanza por los estados de seguimiento. El último pedido se guarda en el navegador. El PDF se lee localmente y no se guarda en el pedido.
 
-Para volver al inicio del ejercicio, recarga la página. El carro se reinicia. El pie de página permite abrir el último pedido confirmado.
+El PDF-LIB 1.17.1 incluido en `vendor` permite contar páginas. Su licencia MIT está junto al archivo. Las fotografías del catálogo son referenciales.
 
-## GitHub Pages
+## Publicación
 
-Publica estos archivos en la raíz de la rama principal de un repositorio público. En Settings → Pages elige Deploy from a branch, la rama main y la carpeta / (root). El despliegue no requiere compilación. Las ilustraciones del catálogo son referenciales y se crearon con la herramienta de imagen integrada en ChatGPT.
+El sitio funciona en GitHub Pages desde la raíz de la rama main y no requiere compilación.
