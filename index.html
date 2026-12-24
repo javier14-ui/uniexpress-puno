@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prototipo universitario de pedidos, impresiones y entregas cerca del campus de la UNAP en Puno.">
+  <title>UniExpress Puno | Pedidos cerca del campus</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalogo">Ir al catálogo</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#inicio"><span class="mark" aria-hidden="true">↗</span><span>UniExpress<small>PUNO</small></span></a>
+      <nav aria-label="Navegación principal"><a href="#catalogo">Catálogo</a><a href="#impresiones">Impresiones</a><a href="#funciona">Cómo funciona</a></nav>
+      <button class="cart-button" id="open-cart">Ver carrito <span id="count">0</span></button>
+    </div>
+  </header>
+  <main class="wrap" id="inicio">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Entregas cerca de la UNAP</p>
+        <h1>Entre clases,<br>pide en minutos.</h1>
+        <p>Útiles, impresiones y algo para comer. Arma tu pedido y elige dónde recogerlo cerca del campus.</p>
+        <div class="actions"><a class="button orange" href="#catalogo">Explorar catálogo <span aria-hidden="true">↗</span></a><a class="button ghost" href="#impresiones">Cotizar una impresión</a></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </section>
+    <div class="value-strip">
+      <div><span aria-hidden="true">◷</span><p><strong>10 a 15 minutos</strong><small>Meta sujeta a disponibilidad</small></p></div>
+      <div><span aria-hidden="true">◎</span><p><strong>Recojo cerca del campus</strong><small>Selecciona un punto en el carrito</small></p></div>
+      <div><span aria-hidden="true">◇</span><p><strong>Prototipo académico</strong><small>Pedidos de prueba sin cobros</small></p></div>
+    </div>
+    <section class="catalog section" id="catalogo">
+      <div class="section-head"><div><h2>Catálogo</h2><p>Lo que podrías necesitar para tu día en la U.</p></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar un producto" aria-label="Buscar un producto"></label></div>
+      <div id="categories" class="categories" aria-label="Filtrar productos"></div>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div class="grid" id="products"></div>
+    </section>
+    <section class="print section" id="impresiones">
+      <div><p class="eyebrow"><span></span> Servicio de impresión</p><h2>Prepara tus copias</h2><p>A4 a una cara. Blanco y negro a <strong>S/ 0.30</strong> y color a <strong>S/ 0.80</strong> por página.</p><p>Para fotocopiar, primero escanea el original como PDF. El archivo permanece en el navegador y puedes abrirlo para comprobar cuántas páginas tiene.</p></div>
+      <form id="print-form">
+        <label for="pdf">Archivo PDF de hasta 20 MB</label>
+        <input id="pdf" type="file" accept=".pdf,application/pdf" required>
+        <button id="preview" class="text-button" type="button" hidden>Ver PDF seleccionado ↗</button>
+        <div class="form-grid">
+          <label>Páginas del PDF<input id="pages" type="number" min="1" max="60" step="1" value="1" required></label>
+          <label>Número de copias<input id="copies" type="number" min="1" max="10" step="1" value="1" required></label>
+        </div>
+        <label>Modalidad<select id="mode"><option value="bn">Blanco y negro</option><option value="color">A color</option></select></label>
+        <p class="muted">Indica el número de páginas. Máximo 60 caras por trabajo.</p>
+        <p id="print-note" role="status"></p>
+        <div class="print-action"><output id="print-price" for="pages copies mode">S/ 0.30</output><button class="button primary" type="submit">Agregar impresión</button></div>
+      </form>
+    </section>
+    <section class="section how" id="funciona">
+      <h2>Cómo funciona</h2>
+      <div class="steps">
+        <article><h3>Arma tu pedido</h3><p>Elige productos o prepara una impresión. El carrito muestra lo que cuesta cada artículo.</p></article>
+        <article><h3>Elige dónde recibirlo</h3><p>Selecciona avenida Floral o el exterior de la Dirección de Admisión. Son referencias para la demo, sujetas a validación en campo.</p></article>
+        <article><h3>Sigue el pedido</h3><p>Confirma la simulación y mira cómo cambia el estado desde la preparación hasta la entrega.</p></article>
+      </div>
+      <p class="about">Proponemos preparar pedidos en un pequeño local cercano y repartirlos a pie o en bicicleta. UniExpress Puno es un proyecto del curso de Inteligencia Artificial.</p>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><a class="brand" href="#inicio"><span class="mark" aria-hidden="true">↗</span> UniExpress Puno</a><span>Proyecto académico · Puno, Perú</span><button class="text-button" id="open-order" hidden>Ver último pedido</button></div></footer>
+  <dialog id="cart" class="drawer" aria-labelledby="cart-title">
+    <div class="dialog-head"><h2 id="cart-title">Tu carrito</h2><button class="close" type="button" data-close="cart" aria-label="Cerrar carrito">×</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <form id="checkout">
+      <label>Punto de entrega<select id="point" required><option value="">Elige un punto</option><option>Avenida Floral · exterior del campus</option><option>Dirección de Admisión · punto exterior</option></select></label>
+      <dl class="totals"><div><dt>Subtotal</dt><dd id="subtotal"></dd></div><div><dt>Reparto</dt><dd id="delivery"></dd></div><div><dt>Total</dt><dd id="total"></dd></div></dl>
+      <p class="muted">Pedido demostrativo. No se realizará ningún cobro.</p>
+      <button class="button primary full" id="confirm" type="submit">Confirmar pedido de prueba</button>
+    </form>
+  </dialog>
+  <dialog id="order" class="tracker" aria-labelledby="order-title">
+    <div class="dialog-head"><h2 id="order-title">Seguimiento de prueba</h2><button type="button" class="close" data-close="order" aria-label="Cerrar seguimiento">×</button></div>
+    <div id="order-details"></div>
+    <button class="button primary full" id="advance" type="button">Simular siguiente estado</button>
+  </dialog>
+  <p id="notice" class="toast" role="status" aria-live="polite"></p>
+</body>
+</html>
